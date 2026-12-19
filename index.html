@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="mr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>किराणा दुकान</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+:root{--bg:#f7f8f4;--ink:#1d2b24;--mut:#66746b;--g:#1f6f4a;--gd:#14503a;--y:#e8a317;--bad:#b42318;--ln:#dfe4dc}
+*{box-sizing:border-box}body{margin:0;font-family:'Noto Sans Devanagari',system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6}
+header{position:sticky;top:0;z-index:5;background:var(--g);color:#fff;padding:10px 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+header h1{font-size:1.15rem;margin:0;flex:1 1 auto}
+header input{flex:2 1 220px;padding:9px 12px;border:0;border-radius:8px;font:inherit}
+button{font:inherit;cursor:pointer;border:0;border-radius:8px;padding:8px 14px;background:var(--g);color:#fff;font-weight:600}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+.cartbtn{background:var(--y);color:#2b2108}.sec{background:#fff;color:var(--g);border:1px solid var(--g)}
+#cats{display:flex;gap:8px;overflow-x:auto;padding:12px 14px}#cats button{background:#fff;color:var(--ink);border:1px solid var(--ln);white-space:nowrap}#cats .on{background:var(--ink);color:#fff}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;padding:0 14px 40px;max-width:1100px;margin:auto}
+.card{background:#fff;border:1px solid var(--ln);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:2px}
+.im{aspect-ratio:1;background:#eef1ea;border-radius:6px;display:grid;place-items:center;font-size:2.4rem;overflow:hidden}.im img{width:100%;height:100%;object-fit:cover}
+.card small{color:var(--mut)}.pr{font-weight:700;color:var(--gd)}.out{color:var(--bad);font-weight:600}
+.step{display:flex;align-items:center;justify-content:space-between;gap:6px}.step button{padding:4px 12px;font-size:1.1rem}
+.card .add{width:100%;margin-top:auto}.card>:last-child{margin-top:6px}
+dialog{border:0;border-radius:12px;padding:0;width:min(560px,94vw);max-height:90vh}dialog::backdrop{background:#0008}
+.dh{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--ln)}.dh h2{margin:0;font-size:1.1rem}.db{padding:14px 16px}
+.row{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--ln)}
+.tot{display:flex;justify-content:space-between;font-size:1.15rem;font-weight:700;padding:12px 0}
+#alert{background:#fdecea;border:1px solid var(--bad);color:var(--bad);border-radius:8px;padding:10px 12px;margin:8px 0;display:none}
+.bar{height:8px;background:var(--ln);border-radius:4px;overflow:hidden}.bar i{display:block;height:100%;background:var(--y)}
+label{display:block;font-weight:600;margin-top:10px}input.f{width:100%;padding:10px;border:1px solid var(--ln);border-radius:8px;font:inherit}.err{color:var(--bad);font-size:.9rem;min-height:1.2em}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:8px;display:none;z-index:99}#toast.show{display:block}#toast.bad{background:var(--bad)}
+.empty{grid-column:1/-1;text-align:center;color:var(--mut);padding:40px 0}.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+/* invoice pages (rendered off-screen for the PDF) */
+.inv{width:794px;height:1123px;padding:44px;background:#fff;color:#111;font-family:'Noto Sans Devanagari',sans-serif;font-size:15px;position:relative}
+.inv h2{margin:0;font-size:28px;color:#14503a}.inv .m{display:flex;justify-content:space-between;border-top:2px solid #14503a;margin-top:12px;padding-top:8px}
+.inv table{width:100%;border-collapse:collapse;margin-top:12px}.inv th{background:#14503a;color:#fff}.inv th,.inv td{padding:7px 8px;border:1px solid #bbb;text-align:left}
+.inv .ft{position:absolute;left:44px;right:44px;bottom:36px;text-align:center;color:#555}
+</style></head><body>
+<header><h1 id="shop">किराणा दुकान</h1><input id="q" type="search" placeholder="उत्पादन शोधा…" aria-label="शोध">
+<button id="lastb" class="sec" style="display:none" onclick="showDone(JSON.parse(localStorage.last))">शेवटचे बिल</button>
+<button class="cartbtn" onclick="openCart()">🛍 खरेदीची पिशवी (<span id="cnt">0</span>)</button></header>
+<div id="cats"></div><main id="grid"><div class="empty">उत्पादने लोड होत आहेत…</div></main>
+
+<dialog id="cartD"><div class="dh"><h2>खरेदीची पिशवी</h2><button class="sec" onclick="cartD.close()">बंद करा</button></div><div class="db">
+<div id="lines"></div><div class="tot"><span>एकूण रक्कम</span><span id="ctot"></span></div>
+<div class="bar"><i id="prog"></i></div><div id="alert"></div>
+<div class="acts"><button onclick="checkout()" style="flex:1">ऑर्डर तयार करा</button><button class="sec" onclick="clearCart()">पिशवी रिकामी करा</button></div></div></dialog>
+
+<dialog id="coD"><div class="dh"><h2>ऑर्डरची खात्री करा</h2><button class="sec" onclick="coD.close()">मागे</button></div><div class="db">
+<div id="sum"></div>
+<label for="nm">ग्राहकाचे पूर्ण नाव</label><input class="f" id="nm" autocomplete="name"><div class="err" id="e1"></div>
+<label for="ph">मोबाइल नंबर</label><input class="f" id="ph" inputmode="numeric" maxlength="10" autocomplete="tel"><div class="err" id="e2"></div>
+<button id="go" style="width:100%;margin-top:8px" onclick="placeOrder()">PDF बिल तयार करा</button></div></dialog>
+
+<dialog id="doneD"><div class="dh"><h2>ऑर्डर नोंदवली ✔</h2><button class="sec" onclick="doneD.close()">बंद करा</button></div><div class="db" id="done"></div></dialog>
+<div id="toast"></div>
+<script>
+// 1) Paste your Google Apps Script Web App URL below (see README.md)
+const API_URL = 'https://script.google.com/macros/s/AKfycbzjdiC_c-r2AWnTl7Rxj0_G-xyLOzuUL-ibhY1-2krqwtAAdHtgiMfhrhBv5bFCJPYk/exec';
+
+const UNITS = { kg:{mr:'किलो',dec:1}, litre:{mr:'लिटर',dec:1}, nos:{mr:'नग'}, dozen:{mr:'डझन'}, packet:{mr:'पॅकेट'} };
+const STEP = u => (UNITS[u] && UNITS[u].dec) ? 0.25 : 1;           // weight/volume in 0.25 steps, others whole numbers
+const UL = u => (UNITS[u] || {mr:u}).mr;
+const paise = r => Math.round(Number(r) * 100);                       // money is always handled in integer paise
+const line = (price, q) => Math.round(paise(price) * q);
+const money = p => '₹' + (p / 100).toLocaleString('en-IN', {minimumFractionDigits: p % 100 ? 2 : 0, maximumFractionDigits: 2});
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $ = id => document.getElementById(id);
+async function api(body) { const r = await fetch(API_URL, {method:'POST', body:JSON.stringify(body)}); return r.json(); }
+async function apiGet(q) { const r = await fetch(API_URL + '?' + q); return r.json(); }
+function toast(m, bad) { const t = $('toast'); t.textContent = m; t.className = 'show' + (bad ? ' bad' : ''); clearTimeout(toast.t); toast.t = setTimeout(() => t.className = '', 3200); }
+</script>
+<script>
+let SET={min_order:1000},P=[],cart=JSON.parse(localStorage.cart||'{}'),cat='',N=14;
+const save=()=>localStorage.cart=JSON.stringify(cart);
+const pOf=id=>P.find(p=>p.id==id);
+const tracked=p=>p.stock!==''&&p.stock!=null;
+const avail=p=>!tracked(p)||Number(p.stock)>0;
+const total=()=>Object.entries(cart).reduce((s,[id,q])=>s+(pOf(id)?line(pOf(id).price,q):0),0);
+
+async function init(){
+  try{const d=await apiGet('action=products');SET=d.settings;P=d.products;}
+  catch(e){$('grid').innerHTML='<div class="empty">डेटा लोड झाला नाही. इंटरनेट तपासा आणि पुन्हा प्रयत्न करा.</div>';return;}
+  $('shop').textContent=SET.shop_name;document.title=SET.shop_name;
+  Object.keys(cart).forEach(id=>{const p=pOf(id);if(!p||!avail(p))delete cart[id];else if(tracked(p)&&cart[id]>p.stock)cart[id]=Number(p.stock);});
+  save();if(localStorage.last)$('lastb').style.display='';render();
+}
+function render(){
+  const cats=[...new Set(P.map(p=>p.category).filter(Boolean))];
+  $('cats').innerHTML=['',...cats].map(c=>`<button class="${c==cat?'on':''}" onclick="cat='${esc(c)}';render()">${c?esc(c):'सर्व'}</button>`).join('');
+  const t=$('q').value.trim().toLowerCase();
+  const L=P.filter(p=>(!cat||p.category==cat)&&(!t||(p.name_mr+' '+p.name_en).toLowerCase().includes(t)));
+  $('grid').innerHTML=L.length?L.map(card).join(''):'<div class="empty">कोणतेही उत्पादन सापडले नाही. दुसरा शब्द किंवा वर्ग निवडा.</div>';
+  $('cnt').textContent=Object.keys(cart).length;
+}
+const ctl=(p,small)=>!avail(p)?'<span class="out">स्टॉक संपला</span>':cart[p.id]?
+  `<div class="step"><button aria-label="कमी करा" onclick="chg('${p.id}',-1)">−</button><b>${cart[p.id]} ${UL(p.unit)}</b><button aria-label="वाढवा" onclick="chg('${p.id}',1)">+</button></div>`
+  :`<button class="add" onclick="chg('${p.id}',1)">बॅगमध्ये टाका</button>`;
+const card=p=>`<div class="card"><div class="im">${p.image_url?`<img loading="lazy" src="${esc(p.image_url)}" alt="">`:'🛒'}</div><b>${esc(p.name_mr)}</b><small>${esc(p.category)}</small>
+<div class="pr">${money(paise(p.price))} / ${UL(p.unit)}</div>${ctl(p)}</div>`;
+function chg(id,d){
+  const p=pOf(id),n=cart[id]?+(cart[id]+d*STEP(p.unit)).toFixed(2):1;
+  if(n<=0)delete cart[id];
+  else if(tracked(p)&&n>Number(p.stock)){toast('फक्त '+p.stock+' '+UL(p.unit)+' शिल्लक आहे',1);return;}
+  else cart[id]=n;
+  save();render();if(cartD.open)openCart();
+}
+function openCart(){
+  const ids=Object.keys(cart),t=total(),min=SET.min_order*100;
+  $('lines').innerHTML=ids.length?ids.map(id=>{const p=pOf(id);return `<div class="row"><div><b>${esc(p.name_mr)}</b><br><small>${money(paise(p.price))}/${UL(p.unit)} · ${money(line(p.price,cart[id]))}</small></div>${ctl(p)}<button class="sec" aria-label="काढा" onclick="delete cart['${id}'];save();render();openCart()">✕</button></div>`}).join(''):'<div class="empty">तुमची पिशवी रिकामी आहे. उत्पादने निवडून “बॅगमध्ये टाका” दाबा.</div>';
+  $('ctot').textContent=money(t);$('prog').style.width=Math.min(100,t/min*100)+'%';$('alert').style.display='none';
+  if(!cartD.open)cartD.showModal();
+}
+function clearCart(){cart={};save();render();openCart();}
+function checkout(){
+  const t=total(),min=SET.min_order*100;
+  if(!t){toast('पिशवी रिकामी आहे',1);return;}
+  if(t<min){const a=$('alert');a.style.display='block';
+    a.innerHTML=`<b>किमान ऑर्डर रक्कम ${money(min)} असणे आवश्यक आहे. कृपया तुमच्या खरेदीच्या पिशवीत आणखी उत्पादने जोडा.</b><br>सध्याची रक्कम: ${money(t)}<br>किमान ऑर्डर: ${money(min)}<br>उरलेली रक्कम: ${money(min-t)}`;return;}
+  $('sum').innerHTML=Object.keys(cart).map(id=>{const p=pOf(id);return `<div style="display:flex;justify-content:space-between"><span>${esc(p.name_mr)} × ${cart[id]} ${UL(p.unit)}</span><span>${money(line(p.price,cart[id]))}</span></div>`}).join('')+`<div class="tot"><span>एकूण रक्कम</span><span>${money(t)}</span></div>`;
+  cartD.close();coD.showModal();
+}
+async function placeOrder(){
+  const name=$('nm').value.trim(),ph=$('ph').value.trim();
+  $('e1').textContent=name.length<2?'कृपया पूर्ण नाव टाका':'';
+  $('e2').textContent=/^[6-9]\d{9}$/.test(ph)?'':'कृपया १० अंकी वैध मोबाइल नंबर टाका';
+  if($('e1').textContent||$('e2').textContent)return;
+  $('go').disabled=true;$('go').textContent='कृपया थांबा…';
+  try{
+    const r=await api({action:'order',name,phone:ph,items:Object.entries(cart).map(([id,qty])=>({id,qty}))});
+    if(!r.ok){toast(r.error,1);return;}
+    cart={};save();localStorage.last=JSON.stringify(r.order);$('lastb').style.display='';
+    coD.close();showDone(r.order);await pdf(r.order);init();
+  }catch(e){toast('ऑर्डर पाठवता आली नाही. पुन्हा प्रयत्न करा.',1);}
+  finally{$('go').disabled=false;$('go').textContent='PDF बिल तयार करा';}
+}
+function showDone(o){
+  window.CUR=o;
+  const msg=`*${SET.shop_name}*%0Aऑर्डर: ${o.order_no}%0Aनाव: ${encodeURIComponent(o.name)}%0Aमोबाइल: ${o.phone}%0A`+o.items.map(i=>encodeURIComponent(`${i.name} ${i.qty} ${UL(i.unit)} = ${money(paise(i.amount))}`)).join('%0A')+`%0A*एकूण: ${money(paise(o.total))}*`;
+  $('done').innerHTML=`<p>बिल क्रमांक: <b>${o.order_no}</b><br>एकूण: <b>${money(paise(o.total))}</b></p>
+  <div class="acts"><button onclick="pdf(CUR)">PDF पुन्हा डाउनलोड करा</button>
+  <a href="https://wa.me/${String(SET.whatsapp).replace(/\D/g,'')}?text=${msg}" target="_blank" rel="noopener"><button class="cartbtn">दुकानदाराला WhatsApp वर पाठवा</button></a></div>`;
+  doneD.showModal();
+}
+const pageHTML=(o,rows,i,n)=>`<div class="inv"><h2>${esc(SET.shop_name)}</h2><div>${esc(SET.address)} | ${esc(SET.phone)}</div>
+<div class="m"><span>बिल क्रमांक: ${o.order_no}</span><span>दिनांक: ${o.date}</span></div>
+<p>${i==0?`ग्राहकाचे नाव: <b>${esc(o.name)}</b><br>मोबाइल नंबर: <b>${o.phone}</b>`:`ग्राहक: ${esc(o.name)} — पान ${i+1}/${n}`}</p>
+<table><thead><tr><th>अनुक्रमांक</th><th>वस्तूचे नाव</th><th>प्रमाण</th><th>दर</th><th>एकूण किंमत</th></tr></thead><tbody>
+${rows.map((r,k)=>`<tr><td>${i*N+k+1}</td><td>${esc(r.name)}</td><td>${r.qty} ${UL(r.unit)}</td><td>${money(paise(r.price))}/${UL(r.unit)}</td><td>${money(paise(r.amount))}</td></tr>`).join('')}</tbody></table>
+${i==n-1?`<p style="text-align:right;font-size:17px">एकूण वस्तूंची संख्या: <b>${o.items.length}</b><br>एकूण बिलाची रक्कम: <b>${money(paise(o.total))}</b><br><small>किमान ऑर्डर रक्कम: ${money(SET.min_order*100)}</small></p>`:''}
+<div class="ft">${i==n-1?`आमच्याकडून खरेदी केल्याबद्दल धन्यवाद!<br>${esc(SET.message)}`:'पुढील पानावर सुरू…'}</div></div>`;
+async function pdf(o){
+  await document.fonts.load('15px "Noto Sans Devanagari"');await document.fonts.ready;
+  const d=new jspdf.jsPDF('p','mm','a4'),n=Math.max(1,Math.ceil(o.items.length/N)),box=document.createElement('div');
+  box.style.cssText='position:fixed;left:-9999px;top:0';document.body.appendChild(box);
+  for(let i=0;i<n;i++){
+    box.innerHTML=pageHTML(o,o.items.slice(i*N,i*N+N),i,n);
+    const c=await html2canvas(box.firstElementChild,{scale:2,backgroundColor:'#fff'});
+    if(i)d.addPage();d.addImage(c.toDataURL('image/jpeg',.92),'JPEG',0,0,210,297);
+  }
+  box.remove();d.save(o.order_no+'.pdf');
+}
+$('q').oninput=render;init();
+</script></body></html>

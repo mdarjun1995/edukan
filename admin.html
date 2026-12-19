@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="mr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>अ‍ॅडमिन पोर्टल</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f5f2;--ink:#1d2b24;--mut:#66746b;--g:#1f6f4a;--y:#e8a317;--bad:#b42318;--ln:#dfe4dc}
+*{box-sizing:border-box}body{margin:0;font-family:'Noto Sans Devanagari',system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
+button{font:inherit;cursor:pointer;border:0;border-radius:8px;padding:7px 13px;background:var(--g);color:#fff;font-weight:600}button.s{background:#fff;color:var(--g);border:1px solid var(--g)}button.d{background:var(--bad)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--y)}
+input,select{font:inherit;padding:8px 10px;border:1px solid var(--ln);border-radius:8px;width:100%}
+#login{max-width:340px;margin:15vh auto;background:#fff;padding:24px;border-radius:12px;border:1px solid var(--ln)}
+#app{display:none;max-width:1100px;margin:auto;padding:12px}
+nav{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}nav .sp{flex:1}nav button.on{background:var(--ink)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}.st{background:#fff;border:1px solid var(--ln);border-radius:10px;padding:12px}.st b{font-size:1.5rem;display:block}.st span{color:var(--mut)}
+.box{background:#fff;border:1px solid var(--ln);border-radius:10px;padding:12px;margin-top:12px;overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:640px}th,td{padding:8px;border-bottom:1px solid var(--ln);text-align:left;vertical-align:middle}th{color:var(--mut);font-weight:600}
+td img{width:40px;height:40px;object-fit:cover;border-radius:6px}.low{color:#b45309;font-weight:700}.off{opacity:.5}
+dialog{border:0;border-radius:12px;width:min(480px,94vw);padding:16px;max-height:92vh}dialog::backdrop{background:#0008}label{display:block;font-weight:600;margin-top:8px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:8px;display:none;z-index:99}#toast.show{display:block}#toast.bad{background:var(--bad)}
+</style></head><body>
+<div id="login"><h2>अ‍ॅडमिन लॉगिन</h2><label for="pw">पासवर्ड</label><input id="pw" type="password" autocomplete="current-password" onkeydown="if(event.key=='Enter')doLogin()"><br><br><button style="width:100%" onclick="doLogin()">लॉगिन करा</button></div>
+<div id="app"><nav><button data-t="dash" class="on">डॅशबोर्ड</button><button data-t="prod">उत्पादने</button><button data-t="ord">ऑर्डर</button><span class="sp"></span><a href="index.html"><button class="s">दुकान पहा</button></a><button class="s" onclick="logout()">बाहेर पडा</button></nav><div id="view"></div></div>
+
+<dialog id="pD"><h3 id="pT" style="margin-top:0">उत्पादन</h3>
+<label>उत्पादनाचे नाव (मराठी)</label><input id="f_mr"><label>नाव (English, ऐच्छिक)</label><input id="f_en">
+<label>वर्ग</label><input id="f_cat" list="cl"><datalist id="cl"></datalist>
+<label>एकक</label><select id="f_u"><option value="kg">किलो</option><option value="nos">नग</option><option value="dozen">डझन</option><option value="litre">लिटर</option><option value="packet">पॅकेट</option></select>
+<label>किंमत (₹ प्रति एकक)</label><input id="f_pr" type="number" min="0" step="0.01" inputmode="decimal">
+<label>स्टॉक (रिकामे = मर्यादा नाही)</label><input id="f_st" type="number" min="0" step="0.25">
+<label>फोटो अपलोड</label><input id="f_file" type="file" accept="image/*" onchange="pick(this)"><label>किंवा फोटोची लिंक</label><input id="f_img"><img id="prev" alt="" style="width:70px;margin-top:6px;border-radius:6px">
+<label style="display:flex;gap:8px;align-items:center"><input id="f_on" type="checkbox" style="width:auto"> ग्राहकांना दाखवा</label>
+<div style="display:flex;gap:8px;margin-top:14px"><button onclick="saveP()" style="flex:1">जतन करा</button><button class="s" onclick="pD.close()">रद्द करा</button></div></dialog>
+<div id="toast"></div>
+<script>
+// 1) Paste your Google Apps Script Web App URL below (see README.md)
+const API_URL = 'https://script.google.com/macros/s/AKfycbzjdiC_c-r2AWnTl7Rxj0_G-xyLOzuUL-ibhY1-2krqwtAAdHtgiMfhrhBv5bFCJPYk/exec';
+
+const UNITS = { kg:{mr:'किलो',dec:1}, litre:{mr:'लिटर',dec:1}, nos:{mr:'नग'}, dozen:{mr:'डझन'}, packet:{mr:'पॅकेट'} };
+const STEP = u => (UNITS[u] && UNITS[u].dec) ? 0.25 : 1;           // weight/volume in 0.25 steps, others whole numbers
+const UL = u => (UNITS[u] || {mr:u}).mr;
+const paise = r => Math.round(Number(r) * 100);                       // money is always handled in integer paise
+const line = (price, q) => Math.round(paise(price) * q);
+const money = p => '₹' + (p / 100).toLocaleString('en-IN', {minimumFractionDigits: p % 100 ? 2 : 0, maximumFractionDigits: 2});
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $ = id => document.getElementById(id);
+async function api(body) { const r = await fetch(API_URL, {method:'POST', body:JSON.stringify(body)}); return r.json(); }
+async function apiGet(q) { const r = await fetch(API_URL + '?' + q); return r.json(); }
+function toast(m, bad) { const t = $('toast'); t.textContent = m; t.className = 'show' + (bad ? ' bad' : ''); clearTimeout(toast.t); toast.t = setTimeout(() => t.className = '', 3200); }
+</script>
+<script>
+let T=sessionStorage.t||'',D={products:[],orders:[]},tab='dash',editId='';
+const ST={New:'नवीन',Packed:'पॅक केले',Delivered:'पोहोचवले',Cancelled:'रद्द'};
+const tr=p=>p.stock!==''&&p.stock!=null;
+async function call(b){const r=await api({...b,token:T});if(r.auth)logout();return r;}
+async function doLogin(){const r=await api({action:'login',password:$('pw').value});if(!r.ok)return toast(r.error,1);T=r.token;sessionStorage.t=T;start();}
+function logout(){sessionStorage.removeItem('t');location.reload();}
+async function start(){if(!T)return;const r=await call({action:'data'});if(!r.ok)return;D=r;$('login').style.display='none';$('app').style.display='block';show();}
+document.querySelectorAll('nav [data-t]').forEach(b=>b.onclick=()=>{tab=b.dataset.t;document.querySelectorAll('nav [data-t]').forEach(x=>x.classList.toggle('on',x==b));show();});
+function show(){$('view').innerHTML={dash,prod,ord}[tab]();$('cl').innerHTML=[...new Set(D.products.map(p=>p.category))].map(c=>`<option value="${esc(c)}">`).join('');}
+function dash(){
+  const P=D.products,live=D.orders.filter(o=>o.status!='Cancelled'),today=new Date().toLocaleDateString('en-GB'),td=live.filter(o=>o.date.startsWith(today));
+  const val=P.filter(tr).reduce((s,p)=>s+paise(p.price)*Number(p.stock),0),sum=a=>a.reduce((s,o)=>s+paise(o.total),0);
+  const c=[[P.length,'एकूण उत्पादने'],[P.filter(p=>p.active===true&&(!tr(p)||p.stock>0)).length,'उपलब्ध उत्पादने'],[P.filter(p=>tr(p)&&p.stock<=0).length,'स्टॉक संपलेली'],[money(val),'स्टॉकची एकूण किंमत'],[td.length+' / '+money(sum(td)),'आजच्या ऑर्डर / विक्री'],[live.length+' / '+money(sum(live)),'एकूण ऑर्डर / विक्री']];
+  const low=P.filter(p=>tr(p)&&p.stock>0&&p.stock<=5);
+  return `<div class="stats">${c.map(x=>`<div class="st"><b>${x[0]}</b><span>${x[1]}</span></div>`).join('')}</div>
+  <div class="box"><b>नुकतीच जोडलेली उत्पादने</b><br>${P.slice(-5).reverse().map(p=>esc(p.name_mr)).join(', ')||'—'}</div>
+  <div class="box"><b>कमी स्टॉक (५ किंवा कमी)</b><br>${low.map(p=>`<span class="low">${esc(p.name_mr)}: ${p.stock} ${UL(p.unit)}</span>`).join('<br>')||'कोणतेही नाही'}</div>`;
+}
+let pq='';
+function prod(){
+  const L=D.products.filter(p=>!pq||(p.name_mr+p.name_en+p.category).toLowerCase().includes(pq.toLowerCase()));
+  return `<div style="display:flex;gap:8px"><input placeholder="उत्पादन शोधा…" value="${esc(pq)}" oninput="pq=this.value;show();this.focus()" id="ps"><button onclick="editP('')">+ नवीन उत्पादन</button></div>
+  <div class="box"><table><thead><tr><th></th><th>नाव</th><th>वर्ग</th><th>किंमत</th><th>स्टॉक</th><th>स्थिती</th><th></th></tr></thead><tbody>
+  ${L.map(p=>`<tr class="${p.active===true?'':'off'}"><td>${p.image_url?`<img src="${esc(p.image_url)}" alt="">`:'🛒'}</td><td><b>${esc(p.name_mr)}</b><br><small>${esc(p.name_en)}</small></td><td>${esc(p.category)}</td>
+  <td>${money(paise(p.price))}/${UL(p.unit)}</td><td class="${tr(p)&&p.stock<=5?'low':''}">${tr(p)?p.stock:'∞'}</td>
+  <td><button class="s" onclick="toggle('${p.id}')">${p.active===true?'चालू':'बंद'}</button></td>
+  <td style="white-space:nowrap"><button class="s" onclick="editP('${p.id}')">बदला</button> <button class="d" onclick="delP('${p.id}')">हटवा</button></td></tr>`).join('')||'<tr><td colspan="7">उत्पादने नाहीत. “नवीन उत्पादन” दाबून जोडा.</td></tr>'}</tbody></table></div>`;
+}
+function ord(){
+  return `<div class="box"><table><thead><tr><th>ऑर्डर</th><th>ग्राहक</th><th>वस्तू</th><th>एकूण</th><th>स्थिती</th></tr></thead><tbody>
+  ${D.orders.map(o=>`<tr><td><b>${o.order_no}</b><br><small>${o.date}</small></td><td>${esc(o.name)}<br><a href="https://wa.me/91${o.phone}" target="_blank" rel="noopener">${o.phone}</a></td>
+  <td><small>${o.items.map(i=>esc(i.name)+' '+i.qty+' '+UL(i.unit)).join(', ')}</small></td><td>${money(paise(o.total))}</td>
+  <td><select onchange="setSt('${o.order_no}',this.value)">${Object.keys(ST).map(k=>`<option value="${k}" ${o.status==k?'selected':''}>${ST[k]}</option>`).join('')}</select></td></tr>`).join('')||'<tr><td colspan="5">अजून ऑर्डर नाहीत.</td></tr>'}</tbody></table></div>`;
+}
+function editP(id){
+  editId=id;const p=D.products.find(x=>x.id==id)||{unit:'kg',active:true};
+  $('pT').textContent=id?'उत्पादन बदला':'नवीन उत्पादन';$('f_mr').value=p.name_mr||'';$('f_en').value=p.name_en||'';$('f_cat').value=p.category||'';$('f_u').value=p.unit;
+  $('f_pr').value=p.price||'';$('f_st').value=p.stock??'';$('f_img').value=p.image_url&&!p.image_url.startsWith('data:')?p.image_url:'';$('prev').src=p.image_url||'';$('prev').style.display=p.image_url?'':'none';$('f_on').checked=p.active===true;$('f_file').value='';
+  window.IMG=p.image_url||'';pD.showModal();
+}
+function pick(i){ // shrink photo to ~240px JPEG so it fits inside a Google Sheet cell
+  const f=i.files[0];if(!f)return;const im=new Image();im.onload=()=>{const k=Math.min(1,240/Math.max(im.width,im.height)),c=document.createElement('canvas');
+  c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);IMG=c.toDataURL('image/jpeg',.7);$('prev').src=IMG;$('prev').style.display='';$('f_img').value='';};im.src=URL.createObjectURL(f);
+}
+async function saveP(){
+  const old=D.products.find(x=>x.id==editId);
+  const p={id:editId,name_mr:$('f_mr').value.trim(),name_en:$('f_en').value.trim(),category:$('f_cat').value.trim(),unit:$('f_u').value,price:$('f_pr').value,stock:$('f_st').value,active:$('f_on').checked,image_url:$('f_img').value.trim()||IMG||(old&&old.image_url)||''};
+  if(!p.name_mr||!(Number(p.price)>0))return toast('नाव आणि किंमत टाका',1);
+  const r=await call({action:'save',product:p});if(!r.ok)return toast(r.error,1);pD.close();toast('जतन झाले');start();
+}
+async function toggle(id){const p=D.products.find(x=>x.id==id);const r=await call({action:'save',product:{...p,active:p.active!==true}});if(r.ok){toast('अपडेट झाले');start();}}
+async function delP(id){if(!confirm('हे उत्पादन कायमचे हटवायचे का?'))return;const r=await call({action:'delete',id});if(r.ok){toast('हटवले');start();}}
+async function setSt(no,status){const r=await call({action:'status',order_no:no,status});if(r.ok){toast('स्थिती बदलली');start();}else toast(r.error,1);}
+start();
+</script></body></html>
