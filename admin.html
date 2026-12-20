@@ -35,9 +35,10 @@ dialog{border:0;border-radius:12px;width:min(480px,94vw);padding:16px;max-height
 // 1) Paste your Google Apps Script Web App URL below (see README.md)
 const API_URL = 'https://script.google.com/macros/s/AKfycbzjdiC_c-r2AWnTl7Rxj0_G-xyLOzuUL-ibhY1-2krqwtAAdHtgiMfhrhBv5bFCJPYk/exec';
 
-const UNITS = { kg:{mr:'किलो',dec:1}, litre:{mr:'लिटर',dec:1}, nos:{mr:'नग'}, dozen:{mr:'डझन'}, packet:{mr:'पॅकेट'} };
+let LANG = localStorage.lang || 'mr';
+const UNITS = { kg:{mr:'किलो',en:'kg',dec:1}, litre:{mr:'लिटर',en:'L',dec:1}, nos:{mr:'नग',en:'pc'}, dozen:{mr:'डझन',en:'dozen'}, packet:{mr:'पॅकेट',en:'pack'} };
 const STEP = u => (UNITS[u] && UNITS[u].dec) ? 0.25 : 1;           // weight/volume in 0.25 steps, others whole numbers
-const UL = u => (UNITS[u] || {mr:u}).mr;
+const UL = u => (UNITS[u] || {mr:u,en:u})[LANG];
 const paise = r => Math.round(Number(r) * 100);                       // money is always handled in integer paise
 const line = (price, q) => Math.round(paise(price) * q);
 const money = p => '₹' + (p / 100).toLocaleString('en-IN', {minimumFractionDigits: p % 100 ? 2 : 0, maximumFractionDigits: 2});
@@ -71,7 +72,7 @@ function prod(){
   const L=D.products.filter(p=>!pq||(p.name_mr+p.name_en+p.category).toLowerCase().includes(pq.toLowerCase()));
   return `<div style="display:flex;gap:8px"><input placeholder="उत्पादन शोधा…" value="${esc(pq)}" oninput="pq=this.value;show();this.focus()" id="ps"><button onclick="editP('')">+ नवीन उत्पादन</button></div>
   <div class="box"><table><thead><tr><th></th><th>नाव</th><th>वर्ग</th><th>किंमत</th><th>स्टॉक</th><th>स्थिती</th><th></th></tr></thead><tbody>
-  ${L.map(p=>`<tr class="${p.active===true?'':'off'}"><td>${p.image_url?`<img src="${esc(p.image_url)}" alt="">`:'🛒'}</td><td><b>${esc(p.name_mr)}</b><br><small>${esc(p.name_en)}</small></td><td>${esc(p.category)}</td>
+  ${L.map(p=>`<tr class="${p.active===true?'':'off'}"><td style="font-size:1.6rem">${/^(https?:|data:)/.test(p.image_url)?`<img src="${esc(p.image_url)}" alt="">`:esc(p.image_url||'🛒')}</td><td><b>${esc(p.name_mr)}</b><br><small>${esc(p.name_en)}</small></td><td>${esc(p.category)}</td>
   <td>${money(paise(p.price))}/${UL(p.unit)}</td><td class="${tr(p)&&p.stock<=5?'low':''}">${tr(p)?p.stock:'∞'}</td>
   <td><button class="s" onclick="toggle('${p.id}')">${p.active===true?'चालू':'बंद'}</button></td>
   <td style="white-space:nowrap"><button class="s" onclick="editP('${p.id}')">बदला</button> <button class="d" onclick="delP('${p.id}')">हटवा</button></td></tr>`).join('')||'<tr><td colspan="7">उत्पादने नाहीत. “नवीन उत्पादन” दाबून जोडा.</td></tr>'}</tbody></table></div>`;
@@ -85,7 +86,7 @@ function ord(){
 function editP(id){
   editId=id;const p=D.products.find(x=>x.id==id)||{unit:'kg',active:true};
   $('pT').textContent=id?'उत्पादन बदला':'नवीन उत्पादन';$('f_mr').value=p.name_mr||'';$('f_en').value=p.name_en||'';$('f_cat').value=p.category||'';$('f_u').value=p.unit;
-  $('f_pr').value=p.price||'';$('f_st').value=p.stock??'';$('f_img').value=p.image_url&&!p.image_url.startsWith('data:')?p.image_url:'';$('prev').src=p.image_url||'';$('prev').style.display=p.image_url?'':'none';$('f_on').checked=p.active===true;$('f_file').value='';
+  $('f_pr').value=p.price||'';$('f_st').value=p.stock??'';$('f_img').value=p.image_url&&!p.image_url.startsWith('data:')?p.image_url:'';$('prev').src=/^(https?:|data:)/.test(p.image_url)?p.image_url:'';$('prev').style.display=$('prev').src?'':'none';$('f_on').checked=p.active===true;$('f_file').value='';
   window.IMG=p.image_url||'';pD.showModal();
 }
 function pick(i){ // shrink photo to ~240px JPEG so it fits inside a Google Sheet cell

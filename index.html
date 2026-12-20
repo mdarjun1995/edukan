@@ -1,65 +1,85 @@
 <!DOCTYPE html>
-<html lang="mr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>किराणा दुकान</title>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700&display=swap" rel="stylesheet">
+<html lang="mr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f8cb46">
+<title>Grocery</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600;700;800&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <style>
-:root{--bg:#f7f8f4;--ink:#1d2b24;--mut:#66746b;--g:#1f6f4a;--gd:#14503a;--y:#e8a317;--bad:#b42318;--ln:#dfe4dc}
-*{box-sizing:border-box}body{margin:0;font-family:'Noto Sans Devanagari',system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6}
-header{position:sticky;top:0;z-index:5;background:var(--g);color:#fff;padding:10px 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-header h1{font-size:1.15rem;margin:0;flex:1 1 auto}
-header input{flex:2 1 220px;padding:9px 12px;border:0;border-radius:8px;font:inherit}
-button{font:inherit;cursor:pointer;border:0;border-radius:8px;padding:8px 14px;background:var(--g);color:#fff;font-weight:600}
-button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--y);outline-offset:2px}
-.cartbtn{background:var(--y);color:#2b2108}.sec{background:#fff;color:var(--g);border:1px solid var(--g)}
-#cats{display:flex;gap:8px;overflow-x:auto;padding:12px 14px}#cats button{background:#fff;color:var(--ink);border:1px solid var(--ln);white-space:nowrap}#cats .on{background:var(--ink);color:#fff}
-#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;padding:0 14px 40px;max-width:1100px;margin:auto}
-.card{background:#fff;border:1px solid var(--ln);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:2px}
-.im{aspect-ratio:1;background:#eef1ea;border-radius:6px;display:grid;place-items:center;font-size:2.4rem;overflow:hidden}.im img{width:100%;height:100%;object-fit:cover}
-.card small{color:var(--mut)}.pr{font-weight:700;color:var(--gd)}.out{color:var(--bad);font-weight:600}
-.step{display:flex;align-items:center;justify-content:space-between;gap:6px}.step button{padding:4px 12px;font-size:1.1rem}
-.card .add{width:100%;margin-top:auto}.card>:last-child{margin-top:6px}
-dialog{border:0;border-radius:12px;padding:0;width:min(560px,94vw);max-height:90vh}dialog::backdrop{background:#0008}
-.dh{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--ln)}.dh h2{margin:0;font-size:1.1rem}.db{padding:14px 16px}
-.row{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--ln)}
-.tot{display:flex;justify-content:space-between;font-size:1.15rem;font-weight:700;padding:12px 0}
-#alert{background:#fdecea;border:1px solid var(--bad);color:var(--bad);border-radius:8px;padding:10px 12px;margin:8px 0;display:none}
-.bar{height:8px;background:var(--ln);border-radius:4px;overflow:hidden}.bar i{display:block;height:100%;background:var(--y)}
-label{display:block;font-weight:600;margin-top:10px}input.f{width:100%;padding:10px;border:1px solid var(--ln);border-radius:8px;font:inherit}.err{color:var(--bad);font-size:.9rem;min-height:1.2em}
-#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:8px;display:none;z-index:99}#toast.show{display:block}#toast.bad{background:var(--bad)}
-.empty{grid-column:1/-1;text-align:center;color:var(--mut);padding:40px 0}.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-/* invoice pages (rendered off-screen for the PDF) */
-.inv{width:794px;height:1123px;padding:44px;background:#fff;color:#111;font-family:'Noto Sans Devanagari',sans-serif;font-size:15px;position:relative}
-.inv h2{margin:0;font-size:28px;color:#14503a}.inv .m{display:flex;justify-content:space-between;border-top:2px solid #14503a;margin-top:12px;padding-top:8px}
-.inv table{width:100%;border-collapse:collapse;margin-top:12px}.inv th{background:#14503a;color:#fff}.inv th,.inv td{padding:7px 8px;border:1px solid #bbb;text-align:left}
+:root{--y:#f8cb46;--g:#0c831f;--gl:#e9f6ec;--ink:#1c1c1c;--mut:#6b6b6b;--ln:#ececec;--bg:#f3f5f9;--bad:#d32f2f;--hh:120px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:'Noto Sans','Noto Sans Devanagari',system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.45;padding-bottom:90px}
+button{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:9px 14px;background:var(--g);color:#fff;font-weight:700}
+button:focus-visible,input:focus-visible{outline:3px solid var(--g);outline-offset:2px}
+header{position:sticky;top:0;z-index:20;background:var(--y);padding:10px 12px 10px;box-shadow:0 2px 8px #0001}
+.top{display:flex;align-items:center;gap:10px;max-width:1100px;margin:auto}
+.logo{width:40px;height:40px;border-radius:12px;background:#fff;display:grid;place-items:center;font-size:1.4rem}
+.nm{flex:1;min-width:0}.nm b{display:block;font-size:1.05rem;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.nm small{color:#4a3d0a}
+.pill{background:#fff;color:var(--ink);padding:7px 12px;border-radius:20px;font-size:.85rem}
+.sr{display:flex;align-items:center;gap:8px;background:#fff;border-radius:12px;padding:0 12px;margin:10px auto 0;max-width:1100px}.sr input{flex:1;border:0;padding:11px 0;font:inherit;background:none;min-width:0}.sr input:focus-visible{outline:0}
+.chip{max-width:1100px;margin:8px auto 0;font-size:.8rem;font-weight:600;color:#4a3d0a}
+.wrap{display:grid;grid-template-columns:84px 1fr;max-width:1100px;margin:auto}
+#cats{position:sticky;top:var(--hh);height:calc(100vh - var(--hh));overflow-y:auto;background:#fff;border-right:1px solid var(--ln);padding-bottom:90px}
+.ct{display:flex;flex-direction:column;align-items:center;gap:4px;width:100%;background:none;color:var(--mut);border-radius:0;padding:10px 4px;font-size:.7rem;font-weight:600;text-align:center;border-left:4px solid transparent}
+.ct .ci{width:48px;height:48px;border-radius:50%;background:#f3f5f9;display:grid;place-items:center;font-size:1.6rem}
+.ct.on{color:var(--ink);background:var(--gl);border-left-color:var(--g)}.ct.on .ci{background:#fff}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:10px;padding:10px;align-content:start}
+.card{background:#fff;border-radius:14px;padding:8px;display:flex;flex-direction:column;border:1px solid var(--ln)}
+.im{aspect-ratio:1.15;background:linear-gradient(160deg,#fff8e1,#f3f5f9);border-radius:10px;display:grid;place-items:center;font-size:3.2rem;overflow:hidden;position:relative}.im img{width:100%;height:100%;object-fit:cover}
+.tag{position:absolute;left:6px;top:6px;background:#fff3e0;color:#b45309;font-size:.68rem;font-weight:700;padding:1px 7px;border-radius:8px}
+.nmx{font-weight:700;font-size:.88rem;margin:8px 2px 0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.5em}
+.card small{color:var(--mut);margin:0 2px}.bt{display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:8px;gap:6px}
+.pr{font-weight:800}.pr small{font-weight:400}
+.add{background:#fff;color:var(--g);border:1.5px solid var(--g);padding:6px 18px;font-weight:800}
+.stp{display:flex;align-items:center;background:var(--g);border-radius:10px;color:#fff}.stp button{background:none;padding:6px 10px;font-size:1.1rem;line-height:1}.stp b{min-width:34px;text-align:center;font-size:.9rem}
+.card.so{opacity:.55;filter:grayscale(1)}.oos{color:var(--bad);font-weight:700;font-size:.8rem}
+.empty{grid-column:1/-1;text-align:center;color:var(--mut);padding:50px 10px}
+#bar{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));max-width:700px;margin:auto;background:var(--g);color:#fff;border-radius:14px;padding:12px 16px;display:none;justify-content:space-between;align-items:center;cursor:pointer;z-index:30;box-shadow:0 6px 20px #0c831f66}
+#bar small{opacity:.9}
+dialog{border:0;border-radius:16px;padding:0;width:min(560px,94vw);max-height:92vh;background:#fff;color:var(--ink)}dialog::backdrop{background:#0009}
+@media(max-width:600px){dialog{margin:auto 0 0;width:100%;max-width:100%;border-radius:18px 18px 0 0}}
+.dh{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid var(--ln);position:sticky;top:0;background:#fff}.dh h2{margin:0;font-size:1.1rem}
+.x{background:var(--bg);color:var(--ink);padding:6px 12px}.db{padding:12px 16px 18px}
+.row{display:grid;grid-template-columns:46px 1fr auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--ln)}.row .th{width:46px;height:46px;border-radius:10px;background:#fff8e1;display:grid;place-items:center;font-size:1.7rem;overflow:hidden}.row img{width:100%;height:100%;object-fit:cover}
+.row .stp{justify-self:end}.row .ln{text-align:right;font-weight:700;font-size:.85rem;margin-top:3px}
+.tot{display:flex;justify-content:space-between;font-size:1.1rem;font-weight:800;padding:12px 0}
+.mp{background:var(--gl);border-radius:10px;padding:10px 12px;margin-top:8px;font-size:.88rem;font-weight:600}.bar{height:7px;background:#fff;border-radius:4px;overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:var(--g);transition:width .3s}
+#alert{background:#fdecea;border:1px solid var(--bad);color:var(--bad);border-radius:10px;padding:10px 12px;margin:8px 0;display:none;font-size:.9rem}
+label{display:block;font-weight:700;margin-top:10px}input.f{width:100%;padding:11px;border:1.5px solid var(--ln);border-radius:10px;font:inherit}.err{color:var(--bad);font-size:.85rem;min-height:1.2em}
+#toast{position:fixed;left:50%;top:80px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;display:none;z-index:99;max-width:90vw}#toast.show{display:block}#toast.bad{background:var(--bad)}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.acts>*{flex:1}.sec{background:#fff;color:var(--g);border:1.5px solid var(--g)}.wa{background:#25d366;color:#fff;width:100%}
+.big{font-size:3rem;text-align:center}
+.inv{width:794px;height:1123px;padding:44px;background:#fff;color:#111;font-family:'Noto Sans','Noto Sans Devanagari',sans-serif;font-size:15px;position:relative}
+.inv h2{margin:0;font-size:28px;color:#0c5a17}.inv .m{display:flex;justify-content:space-between;border-top:2px solid #0c831f;margin-top:12px;padding-top:8px}
+.inv table{width:100%;border-collapse:collapse;margin-top:12px}.inv th{background:#0c831f;color:#fff}.inv th,.inv td{padding:7px 8px;border:1px solid #bbb;text-align:left}
 .inv .ft{position:absolute;left:44px;right:44px;bottom:36px;text-align:center;color:#555}
 </style></head><body>
-<header><h1 id="shop">किराणा दुकान</h1><input id="q" type="search" placeholder="उत्पादन शोधा…" aria-label="शोध">
-<button id="lastb" class="sec" style="display:none" onclick="showDone(JSON.parse(localStorage.last))">शेवटचे बिल</button>
-<button class="cartbtn" onclick="openCart()">🛍 खरेदीची पिशवी (<span id="cnt">0</span>)</button></header>
-<div id="cats"></div><main id="grid"><div class="empty">उत्पादने लोड होत आहेत…</div></main>
+<header><div class="top"><div class="logo">🛒</div><div class="nm"><b id="shop"></b><small data-i="tag"></small></div>
+<button class="pill" id="lastb" style="display:none" onclick="showDone(JSON.parse(localStorage.last))">🧾</button><button class="pill" id="lg" onclick="setLang()"></button></div>
+<div class="sr"><span>🔍</span><input id="q" type="search" data-p="search" aria-label="search"></div><div class="chip" id="minchip"></div></header>
+<div class="wrap"><nav id="cats"></nav><main id="grid"></main></div>
+<div id="bar" onclick="openCart()" role="button"><span><b id="bi"></b><br><small id="bt"></small></span><b><span data-i="viewCart"></span> ›</b></div>
 
-<dialog id="cartD"><div class="dh"><h2>खरेदीची पिशवी</h2><button class="sec" onclick="cartD.close()">बंद करा</button></div><div class="db">
-<div id="lines"></div><div class="tot"><span>एकूण रक्कम</span><span id="ctot"></span></div>
-<div class="bar"><i id="prog"></i></div><div id="alert"></div>
-<div class="acts"><button onclick="checkout()" style="flex:1">ऑर्डर तयार करा</button><button class="sec" onclick="clearCart()">पिशवी रिकामी करा</button></div></div></dialog>
+<dialog id="cartD"><div class="dh"><h2 data-i="cart"></h2><button class="x" onclick="cartD.close()" data-i="close"></button></div><div class="db">
+<div id="lines"></div><div class="tot"><span data-i="total"></span><span id="ctot"></span></div>
+<div class="mp"><span id="mtxt"></span><div class="bar"><i id="prog"></i></div></div><div id="alert"></div>
+<div class="acts"><button onclick="checkout()" style="flex:2" data-i="checkout"></button><button class="sec" onclick="clearCart()" data-i="clear"></button></div></div></dialog>
 
-<dialog id="coD"><div class="dh"><h2>ऑर्डरची खात्री करा</h2><button class="sec" onclick="coD.close()">मागे</button></div><div class="db">
+<dialog id="coD"><div class="dh"><h2 data-i="confirm"></h2><button class="x" onclick="coD.close()" data-i="back"></button></div><div class="db">
 <div id="sum"></div>
-<label for="nm">ग्राहकाचे पूर्ण नाव</label><input class="f" id="nm" autocomplete="name"><div class="err" id="e1"></div>
-<label for="ph">मोबाइल नंबर</label><input class="f" id="ph" inputmode="numeric" maxlength="10" autocomplete="tel"><div class="err" id="e2"></div>
-<button id="go" style="width:100%;margin-top:8px" onclick="placeOrder()">PDF बिल तयार करा</button></div></dialog>
+<label for="nm" data-i="name"></label><input class="f" id="nm" autocomplete="name"><div class="err" id="e1"></div>
+<label for="ph" data-i="phone"></label><input class="f" id="ph" inputmode="numeric" maxlength="10" autocomplete="tel"><div class="err" id="e2"></div>
+<button id="go" style="width:100%;margin-top:8px;padding:13px" onclick="placeOrder()"></button></div></dialog>
 
-<dialog id="doneD"><div class="dh"><h2>ऑर्डर नोंदवली ✔</h2><button class="sec" onclick="doneD.close()">बंद करा</button></div><div class="db" id="done"></div></dialog>
+<dialog id="doneD"><div class="dh"><h2 data-i="placed"></h2><button class="x" onclick="doneD.close()" data-i="close"></button></div><div class="db" id="done"></div></dialog>
 <div id="toast"></div>
 <script>
 // 1) Paste your Google Apps Script Web App URL below (see README.md)
 const API_URL = 'https://script.google.com/macros/s/AKfycbzjdiC_c-r2AWnTl7Rxj0_G-xyLOzuUL-ibhY1-2krqwtAAdHtgiMfhrhBv5bFCJPYk/exec';
 
-const UNITS = { kg:{mr:'किलो',dec:1}, litre:{mr:'लिटर',dec:1}, nos:{mr:'नग'}, dozen:{mr:'डझन'}, packet:{mr:'पॅकेट'} };
+let LANG = localStorage.lang || 'mr';
+const UNITS = { kg:{mr:'किलो',en:'kg',dec:1}, litre:{mr:'लिटर',en:'L',dec:1}, nos:{mr:'नग',en:'pc'}, dozen:{mr:'डझन',en:'dozen'}, packet:{mr:'पॅकेट',en:'pack'} };
 const STEP = u => (UNITS[u] && UNITS[u].dec) ? 0.25 : 1;           // weight/volume in 0.25 steps, others whole numbers
-const UL = u => (UNITS[u] || {mr:u}).mr;
+const UL = u => (UNITS[u] || {mr:u,en:u})[LANG];
 const paise = r => Math.round(Number(r) * 100);                       // money is always handled in integer paise
 const line = (price, q) => Math.round(paise(price) * q);
 const money = p => '₹' + (p / 100).toLocaleString('en-IN', {minimumFractionDigits: p % 100 ? 2 : 0, maximumFractionDigits: 2});
@@ -70,86 +90,116 @@ async function apiGet(q) { const r = await fetch(API_URL + '?' + q); return r.js
 function toast(m, bad) { const t = $('toast'); t.textContent = m; t.className = 'show' + (bad ? ' bad' : ''); clearTimeout(toast.t); toast.t = setTimeout(() => t.className = '', 3200); }
 </script>
 <script>
-let SET={min_order:1000},P=[],cart=JSON.parse(localStorage.cart||'{}'),cat='',N=14;
+const TX={
+mr:{tag:'तुमच्या दारात किराणा',search:'उत्पादन शोधा…',all:'सर्व',add:'जोडा',out:'स्टॉक संपला',left:'फक्त {0} शिल्लक',min:'🛒 किमान ऑर्डर {0}',viewCart:'पिशवी पहा',items:'{0} वस्तू',cart:'खरेदीची पिशवी',close:'बंद करा',total:'एकूण रक्कम',checkout:'ऑर्डर तयार करा',clear:'रिकामी करा',
+ emptyCart:'तुमची पिशवी रिकामी आहे. उत्पादने निवडून “जोडा” दाबा.',noRes:'कोणतेही उत्पादन सापडले नाही. दुसरा शब्द किंवा वर्ग निवडा.',loading:'उत्पादने लोड होत आहेत…',loadErr:'डेटा लोड झाला नाही. इंटरनेट तपासा आणि पुन्हा प्रयत्न करा.',
+ minMsg:'किमान ऑर्डर रक्कम {0} असणे आवश्यक आहे. कृपया तुमच्या खरेदीच्या पिशवीत आणखी उत्पादने जोडा.',cur:'सध्याची रक्कम',minA:'किमान ऑर्डर',rem:'उरलेली रक्कम',more:'किमान ऑर्डरसाठी आणखी {0} ची खरेदी करा',okmin:'किमान ऑर्डर पूर्ण झाली ✔',
+ confirm:'ऑर्डरची खात्री करा',back:'मागे',name:'ग्राहकाचे पूर्ण नाव',phone:'मोबाइल नंबर',eName:'कृपया पूर्ण नाव टाका',ePhone:'कृपया १० अंकी वैध मोबाइल नंबर टाका',gen:'PDF बिल तयार करा',wait:'कृपया थांबा…',fail:'ऑर्डर पाठवता आली नाही. पुन्हा प्रयत्न करा.',
+ placed:'ऑर्डर नोंदवली ✔',billNo:'बिल क्रमांक',dl:'PDF डाउनलोड करा',wa:'दुकानदाराला WhatsApp वर पाठवा',date:'दिनांक',cust:'ग्राहकाचे नाव',mob:'मोबाइल नंबर',sr:'अनुक्रमांक',item:'वस्तूचे नाव',qty:'प्रमाण',rate:'दर',amt:'एकूण किंमत',tItems:'एकूण वस्तूंची संख्या',tBill:'एकूण बिलाची रक्कम',minO:'किमान ऑर्डर रक्कम',thanks:'आमच्याकडून खरेदी केल्याबद्दल धन्यवाद!',pg:'पान',cont:'पुढील पानावर सुरू…',order:'ऑर्डर',lang:'English'},
+en:{tag:'Groceries at your doorstep',search:'Search for products…',all:'All',add:'ADD',out:'Out of stock',left:'Only {0} left',min:'🛒 Minimum order {0}',viewCart:'View cart',items:'{0} items',cart:'Shopping cart',close:'Close',total:'Total amount',checkout:'Place order',clear:'Clear',
+ emptyCart:'Your cart is empty. Pick items and tap ADD.',noRes:'No products found. Try another word or category.',loading:'Loading products…',loadErr:'Could not load data. Check your internet and try again.',
+ minMsg:'Minimum order amount must be {0}. Please add more items to your cart.',cur:'Current total',minA:'Minimum order',rem:'Remaining amount',more:'Add items worth {0} more to reach the minimum order',okmin:'Minimum order reached ✔',
+ confirm:'Confirm your order',back:'Back',name:'Full name',phone:'Mobile number',eName:'Please enter your full name',ePhone:'Please enter a valid 10-digit mobile number',gen:'Generate PDF bill',wait:'Please wait…',fail:'Could not place the order. Please try again.',
+ placed:'Order placed ✔',billNo:'Bill no.',dl:'Download PDF',wa:'Send to shopkeeper on WhatsApp',date:'Date',cust:'Customer name',mob:'Mobile number',sr:'Sr. no.',item:'Item',qty:'Quantity',rate:'Rate',amt:'Amount',tItems:'Total items',tBill:'Total bill amount',minO:'Minimum order amount',thanks:'Thank you for shopping with us!',pg:'Page',cont:'Continued on next page…',order:'Order',lang:'मराठी'}};
+const t=(k,v)=>TX[LANG][k].replace('{0}',v);
+const CEM={Grains:'🌾',Pulses:'🫘',Spices:'🌶️',Oils:'🫒',Vegetables:'🥬',Fruits:'🍎',Dairy:'🥛',Snacks:'🍪',Beverages:'🥤','Dry Fruits':'🥜',Household:'🧼'};
+let SET={min_order:1000,shop_name:'',phone:'',whatsapp:'',address:'',message:''},P=[],cart=JSON.parse(localStorage.cart||'{}'),cat='',N=14;
+const catL=c=>{const a=String(c).split('|');return LANG=='en'?(a[1]||a[0]):a[0]};
+const cem=c=>{const e=String(c).split('|').pop();for(const k in CEM)if(e.startsWith(k))return CEM[k];return '📦'};
+const pn=p=>LANG=='en'?(p.name_en||p.name_mr):p.name_mr;
+const isImg=s=>/^(https?:|data:)/.test(s||'');
+const vis=p=>isImg(p.image_url)?`<img loading="lazy" src="${esc(p.image_url)}" alt="">`:esc(p.image_url||cem(p.category));
 const save=()=>localStorage.cart=JSON.stringify(cart);
 const pOf=id=>P.find(p=>p.id==id);
 const tracked=p=>p.stock!==''&&p.stock!=null;
 const avail=p=>!tracked(p)||Number(p.stock)>0;
 const total=()=>Object.entries(cart).reduce((s,[id,q])=>s+(pOf(id)?line(pOf(id).price,q):0),0);
 
+function applyStatic(){
+  document.documentElement.lang=LANG;$('lg').textContent=t('lang');
+  document.querySelectorAll('[data-i]').forEach(e=>e.textContent=t(e.dataset.i));
+  document.querySelectorAll('[data-p]').forEach(e=>e.placeholder=t(e.dataset.p));
+  $('go').textContent=t('gen');$('minchip').textContent=t('min',money(SET.min_order*100));
+}
+function setLang(){LANG=LANG=='mr'?'en':'mr';localStorage.lang=LANG;applyStatic();render();if(cartD.open)openCart();if(doneD.open&&window.CUR)showDone(CUR);}
 async function init(){
+  applyStatic();$('grid').innerHTML=`<div class="empty">${t('loading')}</div>`;
   try{const d=await apiGet('action=products');SET=d.settings;P=d.products;}
-  catch(e){$('grid').innerHTML='<div class="empty">डेटा लोड झाला नाही. इंटरनेट तपासा आणि पुन्हा प्रयत्न करा.</div>';return;}
+  catch(e){$('grid').innerHTML=`<div class="empty">${t('loadErr')}</div>`;return;}
   $('shop').textContent=SET.shop_name;document.title=SET.shop_name;
   Object.keys(cart).forEach(id=>{const p=pOf(id);if(!p||!avail(p))delete cart[id];else if(tracked(p)&&cart[id]>p.stock)cart[id]=Number(p.stock);});
-  save();if(localStorage.last)$('lastb').style.display='';render();
+  save();if(localStorage.last)$('lastb').style.display='';applyStatic();render();
+  document.documentElement.style.setProperty('--hh',document.querySelector('header').offsetHeight+'px');
 }
 function render(){
   const cats=[...new Set(P.map(p=>p.category).filter(Boolean))];
-  $('cats').innerHTML=['',...cats].map(c=>`<button class="${c==cat?'on':''}" onclick="cat='${esc(c)}';render()">${c?esc(c):'सर्व'}</button>`).join('');
-  const t=$('q').value.trim().toLowerCase();
-  const L=P.filter(p=>(!cat||p.category==cat)&&(!t||(p.name_mr+' '+p.name_en).toLowerCase().includes(t)));
-  $('grid').innerHTML=L.length?L.map(card).join(''):'<div class="empty">कोणतेही उत्पादन सापडले नाही. दुसरा शब्द किंवा वर्ग निवडा.</div>';
-  $('cnt').textContent=Object.keys(cart).length;
+  $('cats').innerHTML=['',...cats].map(c=>`<button class="ct ${c==cat?'on':''}" data-c="${esc(c)}"><span class="ci">${c?cem(c):'🛍️'}</span><span>${c?esc(catL(c)):t('all')}</span></button>`).join('');
+  document.querySelectorAll('.ct').forEach(b=>b.onclick=()=>{cat=b.dataset.c;render();scrollTo(0,0)});
+  const s=$('q').value.trim().toLowerCase();
+  const L=P.filter(p=>(!cat||p.category==cat)&&(!s||(p.name_mr+' '+p.name_en+' '+p.category).toLowerCase().includes(s)));
+  $('grid').innerHTML=L.length?L.map(card).join(''):`<div class="empty">${t('noRes')}</div>`;
+  bar();
 }
-const ctl=(p,small)=>!avail(p)?'<span class="out">स्टॉक संपला</span>':cart[p.id]?
-  `<div class="step"><button aria-label="कमी करा" onclick="chg('${p.id}',-1)">−</button><b>${cart[p.id]} ${UL(p.unit)}</b><button aria-label="वाढवा" onclick="chg('${p.id}',1)">+</button></div>`
-  :`<button class="add" onclick="chg('${p.id}',1)">बॅगमध्ये टाका</button>`;
-const card=p=>`<div class="card"><div class="im">${p.image_url?`<img loading="lazy" src="${esc(p.image_url)}" alt="">`:'🛒'}</div><b>${esc(p.name_mr)}</b><small>${esc(p.category)}</small>
-<div class="pr">${money(paise(p.price))} / ${UL(p.unit)}</div>${ctl(p)}</div>`;
+const ctl=p=>!avail(p)?'':cart[p.id]?`<div class="stp"><button aria-label="−" onclick="chg('${p.id}',-1)">−</button><b>${cart[p.id]}</b><button aria-label="+" onclick="chg('${p.id}',1)">+</button></div>`:`<button class="add" onclick="chg('${p.id}',1)">${t('add')}</button>`;
+const card=p=>`<div class="card ${avail(p)?'':'so'}"><div class="im">${vis(p)}${tracked(p)&&p.stock>0&&p.stock<=5?`<span class="tag">${t('left',p.stock)}</span>`:''}</div>
+<div class="nmx">${esc(pn(p))}</div><small>${esc(UL(p.unit))}</small>
+<div class="bt"><div class="pr">${money(paise(p.price))}<small> / ${esc(UL(p.unit))}</small></div>${avail(p)?ctl(p):`<span class="oos">${t('out')}</span>`}</div></div>`;
+function bar(){const n=Object.keys(cart).length;$('bar').style.display=n?'flex':'none';$('bi').textContent=t('items',n);$('bt').textContent=money(total());}
 function chg(id,d){
   const p=pOf(id),n=cart[id]?+(cart[id]+d*STEP(p.unit)).toFixed(2):1;
   if(n<=0)delete cart[id];
-  else if(tracked(p)&&n>Number(p.stock)){toast('फक्त '+p.stock+' '+UL(p.unit)+' शिल्लक आहे',1);return;}
+  else if(tracked(p)&&n>Number(p.stock)){toast(t('left',p.stock)+' '+UL(p.unit),1);return;}
   else cart[id]=n;
   save();render();if(cartD.open)openCart();
 }
 function openCart(){
-  const ids=Object.keys(cart),t=total(),min=SET.min_order*100;
-  $('lines').innerHTML=ids.length?ids.map(id=>{const p=pOf(id);return `<div class="row"><div><b>${esc(p.name_mr)}</b><br><small>${money(paise(p.price))}/${UL(p.unit)} · ${money(line(p.price,cart[id]))}</small></div>${ctl(p)}<button class="sec" aria-label="काढा" onclick="delete cart['${id}'];save();render();openCart()">✕</button></div>`}).join(''):'<div class="empty">तुमची पिशवी रिकामी आहे. उत्पादने निवडून “बॅगमध्ये टाका” दाबा.</div>';
-  $('ctot').textContent=money(t);$('prog').style.width=Math.min(100,t/min*100)+'%';$('alert').style.display='none';
+  const ids=Object.keys(cart),tt=total(),min=SET.min_order*100;
+  $('lines').innerHTML=ids.length?ids.map(id=>{const p=pOf(id);return `<div class="row"><div class="th">${vis(p)}</div><div><b>${esc(pn(p))}</b><br><small>${money(paise(p.price))} / ${esc(UL(p.unit))}</small></div><div><div class="stp"><button onclick="chg('${id}',-1)">−</button><b>${cart[id]} ${esc(UL(p.unit))}</b><button onclick="chg('${id}',1)">+</button></div><div class="ln">${money(line(p.price,cart[id]))}</div></div></div>`}).join(''):`<div class="empty">${t('emptyCart')}</div>`;
+  $('ctot').textContent=money(tt);$('prog').style.width=Math.min(100,tt/min*100)+'%';
+  $('mtxt').textContent=tt>=min?t('okmin'):t('more',money(min-tt));$('alert').style.display='none';
   if(!cartD.open)cartD.showModal();
 }
 function clearCart(){cart={};save();render();openCart();}
 function checkout(){
-  const t=total(),min=SET.min_order*100;
-  if(!t){toast('पिशवी रिकामी आहे',1);return;}
-  if(t<min){const a=$('alert');a.style.display='block';
-    a.innerHTML=`<b>किमान ऑर्डर रक्कम ${money(min)} असणे आवश्यक आहे. कृपया तुमच्या खरेदीच्या पिशवीत आणखी उत्पादने जोडा.</b><br>सध्याची रक्कम: ${money(t)}<br>किमान ऑर्डर: ${money(min)}<br>उरलेली रक्कम: ${money(min-t)}`;return;}
-  $('sum').innerHTML=Object.keys(cart).map(id=>{const p=pOf(id);return `<div style="display:flex;justify-content:space-between"><span>${esc(p.name_mr)} × ${cart[id]} ${UL(p.unit)}</span><span>${money(line(p.price,cart[id]))}</span></div>`}).join('')+`<div class="tot"><span>एकूण रक्कम</span><span>${money(t)}</span></div>`;
+  const tt=total(),min=SET.min_order*100;
+  if(!tt){toast(t('emptyCart'),1);return;}
+  if(tt<min){const a=$('alert');a.style.display='block';
+    a.innerHTML=`<b>${t('minMsg',money(min))}</b><br>${t('cur')}: ${money(tt)}<br>${t('minA')}: ${money(min)}<br>${t('rem')}: ${money(min-tt)}`;return;}
+  $('sum').innerHTML=Object.keys(cart).map(id=>{const p=pOf(id);return `<div style="display:flex;justify-content:space-between;gap:8px"><span>${esc(pn(p))} × ${cart[id]} ${esc(UL(p.unit))}</span><b>${money(line(p.price,cart[id]))}</b></div>`}).join('')+`<div class="tot"><span>${t('total')}</span><span>${money(tt)}</span></div>`;
   cartD.close();coD.showModal();
 }
 async function placeOrder(){
   const name=$('nm').value.trim(),ph=$('ph').value.trim();
-  $('e1').textContent=name.length<2?'कृपया पूर्ण नाव टाका':'';
-  $('e2').textContent=/^[6-9]\d{9}$/.test(ph)?'':'कृपया १० अंकी वैध मोबाइल नंबर टाका';
+  $('e1').textContent=name.length<2?t('eName'):'';
+  $('e2').textContent=/^[6-9]\d{9}$/.test(ph)?'':t('ePhone');
   if($('e1').textContent||$('e2').textContent)return;
-  $('go').disabled=true;$('go').textContent='कृपया थांबा…';
+  $('go').disabled=true;$('go').textContent=t('wait');
   try{
     const r=await api({action:'order',name,phone:ph,items:Object.entries(cart).map(([id,qty])=>({id,qty}))});
     if(!r.ok){toast(r.error,1);return;}
     cart={};save();localStorage.last=JSON.stringify(r.order);$('lastb').style.display='';
     coD.close();showDone(r.order);await pdf(r.order);init();
-  }catch(e){toast('ऑर्डर पाठवता आली नाही. पुन्हा प्रयत्न करा.',1);}
-  finally{$('go').disabled=false;$('go').textContent='PDF बिल तयार करा';}
+  }catch(e){toast(t('fail'),1);}
+  finally{$('go').disabled=false;$('go').textContent=t('gen');}
 }
+const iname=i=>LANG=='en'?(i.name_en||i.name):i.name;
 function showDone(o){
   window.CUR=o;
-  const msg=`*${SET.shop_name}*%0Aऑर्डर: ${o.order_no}%0Aनाव: ${encodeURIComponent(o.name)}%0Aमोबाइल: ${o.phone}%0A`+o.items.map(i=>encodeURIComponent(`${i.name} ${i.qty} ${UL(i.unit)} = ${money(paise(i.amount))}`)).join('%0A')+`%0A*एकूण: ${money(paise(o.total))}*`;
-  $('done').innerHTML=`<p>बिल क्रमांक: <b>${o.order_no}</b><br>एकूण: <b>${money(paise(o.total))}</b></p>
-  <div class="acts"><button onclick="pdf(CUR)">PDF पुन्हा डाउनलोड करा</button>
-  <a href="https://wa.me/${String(SET.whatsapp).replace(/\D/g,'')}?text=${msg}" target="_blank" rel="noopener"><button class="cartbtn">दुकानदाराला WhatsApp वर पाठवा</button></a></div>`;
-  doneD.showModal();
+  const msg=`*${SET.shop_name}*%0A${t('order')}: ${o.order_no}%0A${encodeURIComponent(t('cust'))}: ${encodeURIComponent(o.name)}%0A${encodeURIComponent(t('mob'))}: ${o.phone}%0A`+o.items.map(i=>encodeURIComponent(`${iname(i)} ${i.qty} ${UL(i.unit)} = ${money(paise(i.amount))}`)).join('%0A')+`%0A*${encodeURIComponent(t('total'))}: ${money(paise(o.total))}*`;
+  $('done').innerHTML=`<div class="big">✅</div><p style="text-align:center">${t('billNo')}: <b>${o.order_no}</b><br><span style="font-size:1.4rem;font-weight:800">${money(paise(o.total))}</span></p>
+  <div class="acts"><button onclick="pdf(CUR)">${t('dl')}</button></div>
+  <div class="acts"><a style="flex:1;text-decoration:none" href="https://wa.me/${String(SET.whatsapp).replace(/\D/g,'')}?text=${msg}" target="_blank" rel="noopener"><button class="wa">${t('wa')}</button></a></div>`;
+  if(!doneD.open)doneD.showModal();
 }
 const pageHTML=(o,rows,i,n)=>`<div class="inv"><h2>${esc(SET.shop_name)}</h2><div>${esc(SET.address)} | ${esc(SET.phone)}</div>
-<div class="m"><span>बिल क्रमांक: ${o.order_no}</span><span>दिनांक: ${o.date}</span></div>
-<p>${i==0?`ग्राहकाचे नाव: <b>${esc(o.name)}</b><br>मोबाइल नंबर: <b>${o.phone}</b>`:`ग्राहक: ${esc(o.name)} — पान ${i+1}/${n}`}</p>
-<table><thead><tr><th>अनुक्रमांक</th><th>वस्तूचे नाव</th><th>प्रमाण</th><th>दर</th><th>एकूण किंमत</th></tr></thead><tbody>
-${rows.map((r,k)=>`<tr><td>${i*N+k+1}</td><td>${esc(r.name)}</td><td>${r.qty} ${UL(r.unit)}</td><td>${money(paise(r.price))}/${UL(r.unit)}</td><td>${money(paise(r.amount))}</td></tr>`).join('')}</tbody></table>
-${i==n-1?`<p style="text-align:right;font-size:17px">एकूण वस्तूंची संख्या: <b>${o.items.length}</b><br>एकूण बिलाची रक्कम: <b>${money(paise(o.total))}</b><br><small>किमान ऑर्डर रक्कम: ${money(SET.min_order*100)}</small></p>`:''}
-<div class="ft">${i==n-1?`आमच्याकडून खरेदी केल्याबद्दल धन्यवाद!<br>${esc(SET.message)}`:'पुढील पानावर सुरू…'}</div></div>`;
+<div class="m"><span>${t('billNo')}: ${o.order_no}</span><span>${t('date')}: ${o.date}</span></div>
+<p>${i==0?`${t('cust')}: <b>${esc(o.name)}</b><br>${t('mob')}: <b>${o.phone}</b>`:`${esc(o.name)} — ${t('pg')} ${i+1}/${n}`}</p>
+<table><thead><tr><th>${t('sr')}</th><th>${t('item')}</th><th>${t('qty')}</th><th>${t('rate')}</th><th>${t('amt')}</th></tr></thead><tbody>
+${rows.map((r,k)=>`<tr><td>${i*N+k+1}</td><td>${esc(iname(r))}</td><td>${r.qty} ${esc(UL(r.unit))}</td><td>${money(paise(r.price))}/${esc(UL(r.unit))}</td><td>${money(paise(r.amount))}</td></tr>`).join('')}</tbody></table>
+${i==n-1?`<p style="text-align:right;font-size:17px">${t('tItems')}: <b>${o.items.length}</b><br>${t('tBill')}: <b>${money(paise(o.total))}</b><br><small>${t('minO')}: ${money(SET.min_order*100)}</small></p>`:''}
+<div class="ft">${i==n-1?`${t('thanks')}<br>${esc(SET.message)}`:t('cont')}</div></div>`;
 async function pdf(o){
-  await document.fonts.load('15px "Noto Sans Devanagari"');await document.fonts.ready;
+  await Promise.all([document.fonts.load('15px "Noto Sans Devanagari"'),document.fonts.load('15px "Noto Sans"')]);await document.fonts.ready;
   const d=new jspdf.jsPDF('p','mm','a4'),n=Math.max(1,Math.ceil(o.items.length/N)),box=document.createElement('div');
   box.style.cssText='position:fixed;left:-9999px;top:0';document.body.appendChild(box);
   for(let i=0;i<n;i++){
