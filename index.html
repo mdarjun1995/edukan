@@ -30,15 +30,19 @@ header{position:sticky;top:0;z-index:20;background:linear-gradient(180deg,#fc801
 #grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px 8px;padding-bottom:12px}
 @media(min-width:600px){#grid{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}.cg{grid-template-columns:repeat(8,1fr)}.rl .card{flex-basis:132px}.bn{flex-basis:46%}}
 .card{background:#fff;border-radius:12px;border:1px solid var(--ln);display:flex;flex-direction:column;min-width:0}
-.im{position:relative;height:88px;background:linear-gradient(160deg,#fff6ee,#f4f4f6);border-radius:11px 11px 0 0;display:grid;place-items:center;font-size:2.3rem}.im img{width:100%;height:100%;object-fit:cover;border-radius:11px 11px 0 0}
-.tag{position:absolute;left:4px;top:4px;background:#fff0e0;color:#b45309;font-size:.6rem;font-weight:700;padding:0 6px;border-radius:6px}
-.ctl{position:absolute;right:6px;bottom:-12px;z-index:1}
-.in{padding:16px 7px 8px}.pr{font-weight:800;font-size:.9rem}.nmx{font-size:.75rem;font-weight:600;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.1em;margin-top:1px}.in small{color:var(--mut);font-size:.68rem}
-.add{background:#fff;color:var(--od);border:1px solid var(--o);padding:3px 14px;font-size:.72rem;box-shadow:0 2px 6px #0002}
-.stp{display:inline-flex;align-items:center;background:var(--o);color:#fff;border-radius:8px;box-shadow:0 2px 6px #0003}.stp button{background:none;padding:3px 8px;font-size:.95rem;line-height:1.2}.stp b{min-width:26px;text-align:center;font-size:.72rem}
-.card.so{opacity:.55;filter:grayscale(1)}.oos{background:#fff;border:1px solid var(--ln);color:var(--bad);font-weight:700;font-size:.62rem;padding:2px 6px;border-radius:6px}
 .empty{grid-column:1/-1;text-align:center;color:var(--mut);padding:40px 10px}
 .sk{height:150px;border-radius:12px;background:linear-gradient(90deg,#ececee 25%,#f7f7f8 50%,#ececee 75%);background-size:200% 100%;animation:sh 1.2s infinite}@keyframes sh{to{background-position:-200% 0}}
+.im{position:relative;height:100px;background:#fff;border-radius:11px 11px 0 0;overflow:hidden;border-bottom:1px solid #f1f1f3}
+.sl{display:flex;height:100%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}.sl::-webkit-scrollbar{display:none}.sl.m{overscroll-behavior-x:contain}
+.sp{flex:0 0 100%;height:100%;scroll-snap-align:center;display:flex;align-items:center;justify-content:center;font-size:2.4rem;padding:6px}.sp img{width:100%;height:100%;object-fit:contain}
+.tag{position:absolute;left:4px;top:4px;z-index:2;background:#fff0e0;color:#b45309;font-size:.6rem;font-weight:700;padding:0 6px;border-radius:6px}
+.dots{position:absolute;bottom:3px;left:0;right:0;display:flex;justify-content:center;gap:3px;pointer-events:none}.dots i{width:5px;height:5px;border-radius:5px;background:#0003;transition:width .2s}.dots i.on{background:var(--o);width:11px}
+.in{padding:7px 8px 6px}.pr{font-weight:800;font-size:.92rem}.nmx{font-size:.75rem;font-weight:600;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.1em;margin-top:1px}.in small{color:var(--mut);font-size:.68rem}
+.ac{padding:2px 8px 8px;margin-top:auto}
+.add{width:100%;height:36px;display:flex;align-items:center;justify-content:center;gap:5px;background:linear-gradient(180deg,#ff9a3d,#fc7a0d);color:#fff;border-radius:10px;font-size:.85rem;font-weight:800;letter-spacing:.3px;box-shadow:0 3px 8px #fc801966;padding:0}.add:active{transform:scale(.97)}.add .pl{font-size:1.05rem;line-height:1}
+.stp{width:100%;height:36px;display:flex;align-items:center;justify-content:space-between;background:var(--g);color:#fff;border-radius:10px;box-shadow:0 3px 8px #1ba67255}.stp button{background:none;color:#fff;width:38px;height:100%;padding:0;font-size:1.25rem;font-weight:800;line-height:1}.stp b{font-size:.82rem;text-align:center;flex:1;white-space:nowrap}
+.row .stp{width:118px;height:30px}.row .stp button{width:32px}
+.card.so{opacity:.6;filter:grayscale(1)}.oos{display:block;text-align:center;background:#f1f1f3;color:var(--bad);font-weight:700;font-size:.72rem;padding:10px 0;border-radius:10px}
 #bar{position:fixed;left:10px;right:10px;bottom:calc(64px + env(safe-area-inset-bottom));max-width:620px;margin:auto;background:var(--g);color:#fff;border-radius:12px;padding:9px 14px;display:none;justify-content:space-between;align-items:center;cursor:pointer;z-index:30;box-shadow:0 6px 18px #1ba67255}#bar small{opacity:.9}
 #nav{position:fixed;left:0;right:0;bottom:0;z-index:31;background:#fff;border-top:1px solid var(--ln);display:flex;padding-bottom:env(safe-area-inset-bottom)}
 #nav button{flex:1;background:none;color:var(--mut);border-radius:0;padding:7px 0 6px;font-size:.66rem;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:0;position:relative}#nav button b{font-size:1.15rem;line-height:1.2;color:inherit}#nav .on{color:var(--od)}
@@ -84,7 +88,7 @@ label{display:block;font-weight:700;margin-top:8px}input.f{width:100%;padding:10
 <div id="toast"></div>
 <script>
 // 1) Paste your Google Apps Script Web App URL below (see README.md)
-const API_URL = 'https://script.google.com/macros/s/AKfycbzjdiC_c-r2AWnTl7Rxj0_G-xyLOzuUL-ibhY1-2krqwtAAdHtgiMfhrhBv5bFCJPYk/exec';
+const API_URL = 'PASTE_YOUR_WEB_APP_URL_HERE';
 
 let LANG = localStorage.lang || 'mr';
 const UNITS = { kg:{mr:'किलो',en:'kg',dec:1}, litre:{mr:'लिटर',en:'L',dec:1}, nos:{mr:'नग',en:'pc'}, dozen:{mr:'डझन',en:'dozen'}, packet:{mr:'पॅकेट',en:'pack'} };
@@ -125,7 +129,10 @@ const enOf=c=>String(c).split('|').pop();
 const cem=c=>{const e=enOf(c);for(const k in CEM)if(e.startsWith(k))return CEM[k];return '📦'};
 const pn=p=>LANG=='en'?(p.name_en||p.name_mr):p.name_mr;
 const isImg=s=>/^(https?:|data:)/.test(s||'');
-const vis=p=>isImg(p.image_url)?`<img loading="lazy" referrerpolicy="no-referrer" src="${esc(p.image_url)}" alt="" onerror="this.replaceWith('${cem(p.category)}')">`:esc(p.image_url||cem(p.category));
+const imgsOf=p=>String(p.image_url||'').split('|').map(s=>s.trim()).filter(isImg);
+const eimg=(u,p)=>`<img loading="lazy" referrerpolicy="no-referrer" src="${esc(u)}" alt="" onerror="this.replaceWith('${cem(p.category)}')">`;
+const vis=p=>{const a=imgsOf(p);return a.length?eimg(a[0],p):esc(p.image_url||cem(p.category))};
+const slides=p=>{const a=imgsOf(p);return a.length?a.map(u=>`<div class="sp">${eimg(u,p)}</div>`).join(''):`<div class="sp">${vis(p)}</div>`};
 const save=()=>localStorage.cart=JSON.stringify(cart);
 const pOf=id=>P.find(p=>p.id==id);
 const tracked=p=>p.stock!==''&&p.stock!=null;
@@ -147,9 +154,11 @@ async function init(){
   Object.keys(cart).forEach(id=>{const p=pOf(id);if(!p||!avail(p))delete cart[id];else if(tracked(p)&&cart[id]>p.stock)cart[id]=Number(p.stock);});
   save();render();
 }
-const ctl=p=>!avail(p)?`<span class="oos">${t('out')}</span>`:cart[p.id]?`<div class="stp"><button aria-label="−" onclick="chg('${p.id}',-1)">−</button><b>${cart[p.id]}</b><button aria-label="+" onclick="chg('${p.id}',1)">+</button></div>`:`<button class="add" onclick="chg('${p.id}',1)">${t('add')}</button>`;
-const card=p=>`<div class="card ${avail(p)?'':'so'}"><div class="im">${vis(p)}${tracked(p)&&p.stock>0&&p.stock<=5?`<span class="tag">${t('left',p.stock)}</span>`:''}<div class="ctl">${ctl(p)}</div></div>
-<div class="in"><div class="pr">${money(paise(p.price))}</div><div class="nmx">${esc(pn(p))}</div><small>1 ${esc(UL(p.unit))}</small></div></div>`;
+const ctl=p=>!avail(p)?`<span class="oos">${t('out')}</span>`:cart[p.id]?`<div class="stp"><button aria-label="−" onclick="chg('${p.id}',-1)">−</button><b>${cart[p.id]}</b><button aria-label="+" onclick="chg('${p.id}',1)">+</button></div>`:`<button class="add" onclick="chg('${p.id}',1)"><span class="pl">＋</span>${t('add')}</button>`;
+const card=p=>{const n=imgsOf(p).length;return `<div class="card ${avail(p)?'':'so'}"><div class="im"><div class="sl ${n>1?'m':''}">${slides(p)}</div>${tracked(p)&&p.stock>0&&p.stock<=5?`<span class="tag">${t('left',p.stock)}</span>`:''}${n>1?`<div class="dots">${'<i></i>'.repeat(n).replace('<i>','<i class="on">')}</div>`:''}</div>
+<div class="in"><div class="pr">${money(paise(p.price))}</div><div class="nmx">${esc(pn(p))}</div><small>1 ${esc(UL(p.unit))}</small></div><div class="ac" data-id="${p.id}">${ctl(p)}</div></div>`};
+const upd=id=>document.querySelectorAll(`.ac[data-id="${id}"]`).forEach(e=>e.innerHTML=ctl(pOf(id)));
+document.addEventListener('scroll',e=>{const s=e.target;if(s.classList&&s.classList.contains('m')){const i=Math.round(s.scrollLeft/s.clientWidth);s.parentNode.querySelectorAll('.dots i').forEach((x,k)=>x.classList.toggle('on',k==i))}},true);
 function render(){
   const s=$('q').value.trim().toLowerCase(),cats=[...new Set(P.map(p=>p.category).filter(Boolean))];
   $('qx').style.display=s?'block':'none';
@@ -179,7 +188,7 @@ function chg(id,d){
   if(n<=0)delete cart[id];
   else if(tracked(p)&&n>Number(p.stock)){toast(t('left',p.stock)+' '+UL(p.unit),1);return;}
   else cart[id]=n;
-  save();const y=scrollY,x=document.querySelector('.rl')?[...document.querySelectorAll('.rl')].map(r=>r.scrollLeft):[];render();scrollTo(0,y);document.querySelectorAll('.rl').forEach((r,i)=>r.scrollLeft=x[i]||0);if(cartD.open)openCart();
+  save();upd(id);bar();if(cartD.open)openCart();
 }
 function openCart(){
   const ids=Object.keys(cart),tt=total(),min=SET.min_order*100;
