@@ -125,7 +125,7 @@ const enOf=c=>String(c).split('|').pop();
 const cem=c=>{const e=enOf(c);for(const k in CEM)if(e.startsWith(k))return CEM[k];return '📦'};
 const pn=p=>LANG=='en'?(p.name_en||p.name_mr):p.name_mr;
 const isImg=s=>/^(https?:|data:)/.test(s||'');
-const vis=p=>isImg(p.image_url)?`<img loading="lazy" src="${esc(p.image_url)}" alt="">`:esc(p.image_url||cem(p.category));
+const vis=p=>isImg(p.image_url)?`<img loading="lazy" referrerpolicy="no-referrer" src="${esc(p.image_url)}" alt="" onerror="this.replaceWith('${cem(p.category)}')">`:esc(p.image_url||cem(p.category));
 const save=()=>localStorage.cart=JSON.stringify(cart);
 const pOf=id=>P.find(p=>p.id==id);
 const tracked=p=>p.stock!==''&&p.stock!=null;
